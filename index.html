@@ -1,0 +1,1695 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FLOA BANK — Bank Account</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Bibliothèque pour générer des PDFs -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <style>
+    :root{
+      --bg:#f6f7f9;
+      --card:#e6f0ff;
+      --muted:#9aa0a6;
+      --text:#22252a;
+      --accent:#7b45ff;
+      --accent-strong:#7c3bff;
+      --input-border:#e6e6e9;
+      --radius:12px;
+      --container-w:390px;
+    }
+
+    html,body{
+      margin:0;
+      font-family:"Poppins";
+      background:#ffffff;
+      color:var(--text);
+      font-size:13px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height:100vh;
+    }
+
+    .viewport{
+      width:100%;
+      display:flex;
+      justify-content:center;
+      padding:18px 10px;
+    }
+
+    .phone{
+      width:var(--container-w);
+    }
+
+    header.top{
+      padding:12px 14px 4px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      background:rgba(255,255,255,0.1);
+      backdrop-filter:blur(10px);
+      border-radius:12px;
+      margin-bottom:15px;
+    }
+
+    .logo{
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+
+    .mark{
+      width:26px;
+      height:26px;
+      border-radius:6px;
+      background:#f3e8ff;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:14px;
+      color:#7b45ff;
+    }
+
+    .word{
+      font-size:22px;
+      font-weight:700;
+      color:white;
+    }
+
+    .profile{
+      display:flex;
+      align-items:center;
+      gap:6px;
+    }
+
+    .bell{
+      width:30px;
+      height:30px;
+      border-radius:50%;
+      background:rgba(255,255,255,0.2);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:13px;
+      color:white;
+      cursor:pointer;
+    }
+
+    .avatar{
+      width:32px;
+      height:32px;
+      border-radius:50%;
+      background:linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:600;
+      font-size:13px;
+      color:white;
+      border:2px solid rgba(255,255,255,0.3);
+      cursor:pointer;
+    }
+
+    /* Styles pour la carte bancaire */
+    .bank-card{
+      background: linear-gradient(135deg, #7b45ff 0%, #5a31cc 100%);
+      border-radius:20px;
+      padding:25px;
+      margin:10px 0 20px;
+      color:white;
+      box-shadow:0 10px 30px rgba(123, 69, 255, 0.3);
+      position:relative;
+      overflow:hidden;
+    }
+
+    .bank-card::before{
+      content:'';
+      position:absolute;
+      top:-50%;
+      right:-20%;
+      width:200px;
+      height:200px;
+      background:rgba(255,255,255,0.1);
+      border-radius:50%;
+    }
+
+    .bank-card::after{
+      content:'';
+      position:absolute;
+      bottom:-30%;
+      left:-10%;
+      width:150px;
+      height:150px;
+      background:rgba(255,255,255,0.05);
+      border-radius:50%;
+    }
+
+    .card-chip{
+      width:40px;
+      height:30px;
+      background:linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+      border-radius:5px;
+      margin-bottom:20px;
+      position:relative;
+      z-index:1;
+    }
+
+    .card-number{
+      font-size:20px;
+      font-weight:600;
+      letter-spacing:3px;
+      margin:20px 0;
+      position:relative;
+      z-index:1;
+    }
+
+    .card-details{
+      display:flex;
+      justify-content:space-between;
+      margin-top:15px;
+      position:relative;
+      z-index:1;
+    }
+
+    .card-holder{
+      font-size:14px;
+      font-weight:600;
+    }
+
+    .card-expiry{
+      font-size:14px;
+      font-weight:600;
+    }
+
+    .card-label{
+      font-size:10px;
+      opacity:0.8;
+      margin-bottom:4px;
+    }
+
+    .card-logo{
+      position:absolute;
+      top:25px;
+      right:25px;
+      font-size:24px;
+      font-weight:700;
+      color:white;
+      z-index:1;
+    }
+
+    /* Menu d'actions */
+    .actions-menu{
+      background:white;
+      border-radius:20px;
+      padding:20px;
+      margin:15px 0;
+      box-shadow:0 5px 20px rgba(0,0,0,0.05);
+    }
+
+    .actions-title{
+      font-size:16px;
+      font-weight:600;
+      margin-bottom:20px;
+      color:var(--text);
+    }
+
+    .actions-grid{
+      display:grid;
+      grid-template-columns:repeat(4, 1fr);
+      gap:15px;
+      text-align:center;
+    }
+
+    .action-item{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:8px;
+      cursor:pointer;
+      transition:transform 0.2s;
+    }
+
+    .action-item:hover{
+      transform:translateY(-3px);
+    }
+
+    .action-icon{
+      width:50px;
+      height:50px;
+      border-radius:15px;
+      background:#f6f7f9;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:20px;
+      color:var(--accent);
+    }
+
+    .action-label{
+      font-size:11px;
+      color:var(--text);
+      font-weight:500;
+    }
+
+    /* Transactions récentes */
+    .transactions{
+      background:white;
+      border-radius:20px;
+      padding:20px;
+      margin:15px 0;
+      box-shadow:0 5px 20px rgba(0,0,0,0.05);
+    }
+
+    .transactions-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:20px;
+    }
+
+    .transactions-title{
+      font-size:16px;
+      font-weight:600;
+      color:var(--text);
+    }
+
+    .view-all{
+      font-size:12px;
+      color:var(--accent);
+      font-weight:600;
+      cursor:pointer;
+    }
+
+    .transaction-list{
+      display:flex;
+      flex-direction:column;
+      gap:15px;
+    }
+
+    .transaction-item{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      padding:12px;
+      border-radius:12px;
+      background:#f9fafb;
+      transition:background 0.2s;
+    }
+
+    .transaction-item:hover{
+      background:#f0f2f5;
+    }
+
+    .transaction-icon{
+      width:40px;
+      height:40px;
+      border-radius:10px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:16px;
+    }
+
+    .transaction-details{
+      flex:1;
+    }
+
+    .transaction-name{
+      font-size:13px;
+      font-weight:600;
+      color:var(--text);
+    }
+
+    .transaction-date{
+      font-size:11px;
+      color:var(--muted);
+    }
+
+    .transaction-amount{
+      font-size:14px;
+      font-weight:700;
+    }
+
+    .amount-positive{
+      color:#2ed573;
+    }
+
+    .amount-negative{
+      color:#ff4757;
+    }
+
+    /* Styles pour les pages suivantes */
+    h1.page-title{
+      margin:0 0 10px 10px;
+      font-size:16px;
+      font-weight:600;
+      color:white;
+    }
+
+    .card{
+      background:var(--card);
+      margin:4px 10px 10px;
+      border-radius:12px;
+      padding:12px;
+      box-shadow:0 4px 12px rgba(0,0,0,0.04);
+    }
+
+    .balance-row{
+      font-size:12px;
+      margin-bottom:8px;
+      display:flex;
+      gap:5px;
+      color:var(--muted);
+    }
+
+    .balance-amount{
+      font-size:17px;
+      font-weight:700;
+      color:var(--text);
+    }
+
+    .muted-line{
+      font-size:12px;
+      color:var(--muted);
+      margin-bottom:10px;
+      display:flex;
+      align-items:center;
+      gap:5px;
+    }
+
+    form.pay{
+      display:flex;
+      flex-direction:column;
+      gap:15px;
+    }
+
+    label{
+      font-size:12px;
+      color:#6f7478;
+      margin-bottom:3px;
+      display:block;
+    }
+
+    .input,
+    .amount{
+      width:100%;
+      box-sizing:border-box;
+      border:1px solid var(--input-border);
+      border-radius:10px;
+      padding:10px;
+      background:#fff;
+      font-size:13px;
+    }
+
+    .amount{
+      display:flex;
+      align-items:center;
+      gap:6px;
+      padding:8px 10px;
+    }
+
+    .amount input{
+      width:100%;
+      border:0;
+      outline:0;
+      background:transparent;
+      font-size:18px;
+      font-weight:600;
+    }
+
+    .currency{
+      font-size:14px;
+      font-weight:600;
+    }
+
+    .btn{
+      width:100%;
+      padding:11px;
+      border:0;
+      border-radius:10px;
+      background:var(--accent);
+      color:white;
+      font-size:14px;
+      font-weight:600;
+      cursor:pointer;
+    }
+
+    .btn:hover{
+      background:var(--accent-strong);
+    }
+
+    /* Styles pour la page de confirmation */
+    .success-icon{
+      text-align:center;
+      font-size:44px;
+      margin:18px 0;
+    }
+
+    .confirmation-title{
+      text-align:center;
+      font-size:18px;
+      font-weight:700;
+      margin-bottom:6px;
+      color:var(--accent-strong);
+    }
+
+    .confirmation-subtitle{
+      text-align:center;
+      font-size:13px;
+      color:var(--muted);
+      margin-bottom:20px;
+    }
+
+    .data-container{
+      background:white;
+      border-radius:10px;
+      padding:14px;
+      margin-bottom:18px;
+    }
+
+    .data-row{
+      display:flex;
+      justify-content:space-between;
+      padding:8px 0;
+      border-bottom:1px solid #f0f0f0;
+    }
+
+    .data-row:last-child{
+      border-bottom:none;
+    }
+
+    .data-label{
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    .data-value{
+      font-size:13px;
+      font-weight:600;
+      text-align:right;
+      max-width:60%;
+      word-break:break-word;
+    }
+
+    .montant-value{
+      color:var(--accent-strong);
+      font-size:17px;
+      font-weight:700;
+    }
+
+    .btn-secondary{
+      background:white;
+      color:var(--accent);
+      border:1px solid var(--accent);
+      margin-top:8px;
+    }
+
+    .btn-secondary:hover{
+      background:#f9f9f9;
+    }
+
+    .btn-gmail{
+      background:#ea4335;
+      color:white;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+    }
+
+    .btn-gmail:hover{
+      background:#d33426;
+    }
+
+    /* Styles pour le code d'activation */
+    .code-section{
+      background:white;
+      border-radius:10px;
+      padding:16px;
+      margin:16px 0;
+      text-align:center;
+    }
+
+    .code-title{
+      font-size:15px;
+      font-weight:600;
+      margin-bottom:6px;
+      color:var(--text);
+    }
+
+    .code-subtitle{
+      font-size:12px;
+      color:var(--muted);
+      margin-bottom:16px;
+    }
+
+    .code-inputs{
+      display:flex;
+      justify-content:center;
+      gap:6px;
+      margin-bottom:16px;
+    }
+
+    .code-input{
+      width:38px;
+      height:42px;
+      border:1px solid var(--input-border);
+      border-radius:6px;
+      text-align:center;
+      font-size:18px;
+      font-weight:600;
+      font-family:"Poppins";
+    }
+
+    .code-input:focus{
+      outline:none;
+      border-color:var(--accent);
+      box-shadow:0 0 0 2px rgba(123, 69, 255, 0.1);
+    }
+
+    .resend-code{
+      font-size:12px;
+      color:var(--accent);
+      text-decoration:none;
+      cursor:pointer;
+      display:inline-block;
+      margin-top:8px;
+    }
+
+    .resend-code:hover{
+      text-decoration:underline;
+    }
+
+    .timer{
+      font-size:12px;
+      color:var(--muted);
+      margin-top:3px;
+    }
+
+    /* Styles pour les boutons côte à côte */
+    .button-row{
+      display:flex;
+      gap:10px;
+      margin-top:20px;
+    }
+
+    .btn-red{
+      flex:1;
+      padding:11px;
+      border:0;
+      border-radius:10px;
+      background:#ff4757;
+      color:white;
+      font-size:14px;
+      font-weight:600;
+      cursor:pointer;
+    }
+
+    .btn-red:hover{
+      background:#ff3742;
+    }
+
+    .btn-green{
+      flex:1;
+      padding:11px;
+      border:0;
+      border-radius:10px;
+      background:#2ed573;
+      color:white;
+      font-size:14px;
+      font-weight:600;
+      cursor:pointer;
+    }
+
+    .btn-green:hover{
+      background:#25c464;
+    }
+
+    /* Message de succès final */
+    .final-success{
+      text-align:center;
+      padding:16px 0;
+    }
+
+    .final-icon{
+      font-size:54px;
+      margin-bottom:12px;
+    }
+
+    .final-title{
+      font-size:20px;
+      font-weight:700;
+      color:var(--accent-strong);
+      margin-bottom:8px;
+    }
+
+    .final-subtitle{
+      font-size:14px;
+      color:var(--muted);
+      margin-bottom:20px;
+    }
+
+    .reference-number{
+      background:#f8f9fa;
+      padding:10px;
+      border-radius:6px;
+      margin:16px 0;
+      font-family:monospace;
+      font-size:15px;
+      letter-spacing:0.5px;
+    }
+
+    /* Styles pour la page email */
+    .email-section{
+      padding:10px 0;
+    }
+
+    .email-note{
+      margin-top:8px;
+      font-size:11px;
+      color:var(--muted);
+      padding:8px;
+      background:#f8f9fa;
+      border-radius:6px;
+      line-height:1.4;
+    }
+
+    .email-success{
+      text-align:center;
+      padding:20px 0;
+    }
+
+    .email-options{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      margin:20px 0;
+    }
+
+    .bottom-nav{
+      background:var(--accent);
+      color:white;
+      display:flex;
+      justify-content:space-around;
+      padding:8px;
+      font-size:11px;
+      border-radius:20px;
+      margin-top:15px;
+    }
+
+    .nav-item{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:3px;
+      cursor:pointer;
+    }
+
+    .nav-icon{
+      width:22px;
+      height:22px;
+      border-radius:5px;
+      background:rgba(255,255,255,0.12);
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      font-size:12px;
+    }
+
+    /* Pour gérer l'affichage des pages */
+    .page{
+      display:none;
+    }
+
+    .page.active{
+      display:block;
+    }
+
+    /* Styles pour le reçu PDF (caché) */
+    #receiptPdf{
+      position:absolute;
+      left:-9999px;
+      top:-9999px;
+    }
+
+    .receipt-content{
+      width:210mm;
+      padding:20mm;
+      background:white;
+      font-family:"Poppins", Arial, sans-serif;
+    }
+
+    .receipt-header{
+      text-align:center;
+      margin-bottom:20px;
+      border-bottom:2px solid #7b45ff;
+      padding-bottom:15px;
+    }
+
+    .receipt-logo{
+      font-size:28px;
+      font-weight:700;
+      color:#7b45ff;
+      margin-bottom:5px;
+    }
+
+    .receipt-title{
+      font-size:22px;
+      font-weight:600;
+      margin:20px 0;
+    }
+
+    .receipt-details{
+      margin:25px 0;
+    }
+
+    .receipt-row{
+      display:flex;
+      justify-content:space-between;
+      margin:10px 0;
+      padding:8px 0;
+      border-bottom:1px solid #eee;
+    }
+
+    .receipt-label{
+      font-weight:600;
+      color:#555;
+    }
+
+    .receipt-value{
+      font-weight:600;
+      text-align:right;
+    }
+
+    .receipt-amount{
+      font-size:24px;
+      color:#7b45ff;
+      font-weight:700;
+    }
+
+    .receipt-footer{
+      margin-top:40px;
+      text-align:center;
+      font-size:12px;
+      color:#666;
+      border-top:1px solid #eee;
+      padding-top:15px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="viewport">
+    <div class="phone">
+
+      <!-- PAGE 0 : ACCUEIL AVEC CARTE BANCAIRE -->
+      <div id="page0" class="page active">
+        <header class="top">
+          <div class="logo">
+            <div class="mark">🏦</div>
+            <div class="word">FLOA BANK</div>
+          </div>
+
+          <div class="profile">
+            <div class="bell">🔔</div>
+            <div class="avatar">RB</div>
+          </div>
+        </header>
+
+        <div class="bank-card">
+          <div class="card-chip"></div>
+          <div class="card-logo">FLOA BANK</div>
+          <div class="card-number">7497 6783 2309 4578</div>
+          <div class="card-details">
+            <div>
+              <div class="card-label">TTOŻSAMOŚĆ MAPY</div>
+              <div class="card-holder">ROBERT GUETTA</div>
+            </div>
+            <div>
+              <div class="card-label">WAŻNE DO</div>
+              <div class="card-expiry">08/10/29</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions-menu">
+          <div class="actions-title">Actions rapides</div>
+          <div class="actions-grid">
+            <div class="action-item" onclick="showPage('page1')">
+              <div class="action-icon" style="background:#e6f0ff; color:#7b45ff;">💸</div>
+              <div class="action-label">Przenosić</div>
+            </div>
+            <div class="action-item">
+              <div class="action-icon" style="background:#fff0e6; color:#ff7b45;">📱</div>
+              <div class="action-label">Zapłata</div>
+            </div>
+            <div class="action-item">
+              <div class="action-icon" style="background:#e6fff0; color:#45ff7b;">📊</div>
+              <div class="action-label">Statystyka</div>
+            </div>
+            <div class="action-item">
+              <div class="action-icon" style="background:#f0e6ff; color:#b345ff;">💳</div>
+              <div class="action-label">Mapy</div>
+            </div>
+            <div class="action-item">
+              <div class="action-icon" style="background:#ffe6e6; color:#ff4545;">🏦</div>
+              <div class="action-label">Banki</div>
+            </div>
+            <div class="action-item">
+              <div class="action-icon" style="background:#e6f7ff; color:#45b3ff;">📈</div>
+              <div class="action-label">Inwestować</div>
+            </div>
+            <div class="action-item">
+              <div class="action-icon" style="background:#fff7e6; color:#ffb345;">🛡️</div>
+              <div class="action-label">Bezpieczeństwo</div>
+            </div>
+            <div class="action-item">
+              <div class="action-icon" style="background:#f7e6ff; color:#d345ff;">⚙️</div>
+              <div class="action-label">Ustawienia</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="transactions">
+          <div class="transactions-header">
+            <div class="transactions-title">Ostatnie transakcje</div>
+            <div class="view-all">Tout voir</div>
+          </div>
+          <div class="transaction-list">
+            <div class="transaction-item">
+              <div class="transaction-icon" style="background:#e6f0ff; color:#7b45ff;">🛒</div>
+              <div class="transaction-details">
+                <div class="transaction-name">Rynek Amazon</div>
+                <div class="transaction-date">Dzisiaj, 14:30</div>
+              </div>
+              <div class="transaction-amount amount-negative">-249,99 zł</div>
+            </div>
+            <div class="transaction-item">
+              <div class="transaction-icon" style="background:#e6fff0; color:#45ff7b;">💼</div>
+              <div class="transaction-details">
+                <div class="transaction-name">Wynagrodzenie w firmie XYZ.</div>
+                <div class="transaction-date">Hier, 09:00</div>
+              </div>
+              <div class="transaction-amount amount-positive">+8 450,00 zł</div>
+            </div>
+            <div class="transaction-item">
+              <div class="transaction-icon" style="background:#fff0e6; color:#ff7b45;">☕</div>
+              <div class="transaction-details">
+                <div class="transaction-name">Starbucks Central</div>
+                <div class="transaction-date">25 Nov, 08:15</div>
+              </div>
+              <div class="transaction-amount amount-negative">-18,50 zł</div>
+            </div>
+            <div class="transaction-item">
+              <div class="transaction-icon" style="background:#f0e6ff; color:#b345ff;">🎁</div>
+              <div class="transaction-details">
+                <div class="transaction-name">Prezent dla Anny</div>
+                <div class="transaction-date">24 Nov, 16:45</div>
+              </div>
+              <div class="transaction-amount amount-negative">-125,00 zł</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bottom-nav">
+          <div class="nav-item" onclick="showPage('page0')">
+            <div class="nav-icon">🏦</div>
+            <div>Powitanie</div>
+          </div>
+          <div class="nav-item" onclick="showPage('page1')">
+            <div class="nav-icon">💸</div>
+            <div>Przenosić</div>
+          </div>
+          <div class="nav-item">
+            <div class="nav-icon">📍</div>
+            <div>Carte</div>
+          </div>
+          <div class="nav-item">
+            <div class="nav-icon">👤</div>
+            <div>Konto</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE 1 : FORMULAIRE DE TRANSFERT -->
+      <div id="page1" class="page">
+        <header class="top">
+          <div class="logo">
+            <div class="mark">🏦</div>
+            <div class="word">FLOA BANK</div>
+          </div>
+
+          <div class="profile">
+            <div class="bell">🔔</div>
+            <div class="avatar">RB</div>
+          </div>
+        </header>
+
+        <h1 class="page-title">Wykonaj przelew</h1>
+
+        <div class="card">
+          <div class="balance-row">
+            <div>Dostępne saldo:</div>
+            <div class="balance-amount">2 818 573,00 zł</div>
+          </div>
+
+          <div class="muted-line">
+            <svg width="14" height="10" viewBox="0 0 24 24" fill="none">
+              <path d="M3 12h18" stroke="#9aa0a6" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+            Wyślij przelew międzynarodowy
+          </div>
+
+          <form class="pay" id="transferForm">
+            <div class="field">
+              <label>Kwota przelewu</label>
+              <div class="amount">
+                <input type="text" id="montant" value="0,00">
+                <div class="currency">zł</div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Imię i nazwisko beneficjenta</label>
+              <input class="input" id="nom">
+            </div>
+
+            <div class="field">
+              <label>IBAN / Numer konta</label>
+              <input class="input" id="iban">
+            </div>
+
+            <div class="field">
+              <label>Kod Banque (BIC / SWIFT)</label>
+              <input class="input" id="bic">
+            </div>
+
+            <div class="field">
+              <label>Nazwa banku</label>
+              <input class="input" id="banque">
+            </div>
+
+            <div class="field">
+              <label>Powód transferu</label>
+              <input class="input" id="motif">
+            </div>
+
+            <button type="button" class="btn" id="submitBtn">Kontynuuj →</button>
+          </form>
+        </div>
+
+        <div class="bottom-nav">
+          <div class="nav-item" onclick="showPage('page0')">
+            <div class="nav-icon">🏦</div>
+            <div>Powitanie</div>
+          </div>
+          <div class="nav-item" onclick="showPage('page1')">
+            <div class="nav-icon">💸</div>
+            <div>Przenosić</div>
+          </div>
+          <div class="nav-item">
+            <div class="nav-icon">📍</div>
+            <div>Carte</div>
+          </div>
+          <div class="nav-item">
+            <div class="nav-icon">👤</div>
+            <div>Compte</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE 2 : CONFIRMATION AVEC CODE -->
+      <div id="page2" class="page">
+        <header class="top">
+          <div class="logo">
+            <div class="mark">🏦</div>
+            <div class="word">FLOA BANK</div>
+          </div>
+
+          <div class="profile">
+            <div class="bell">🔔</div>
+            <div class="avatar">RB</div>
+          </div>
+        </header>
+
+        <h1 class="page-title">Potwierdzenie przelewu</h1>
+
+        <div class="card">
+          <div class="data-container" id="dataDisplay">
+            <!-- Les données seront affichées ici par JavaScript -->
+          </div>
+
+          <!-- Section du code d'activation -->
+          <div class="code-section" id="codeSection">
+            <div class="code-title">Wprowadź kod aktywacyjny</div>
+            <div class="code-subtitle">Wysłaliśmy 6-cyfrowy kod na Twój telefon</div>
+            
+            <div class="code-inputs">
+              <input type="text" class="code-input" maxlength="1" data-index="0">
+              <input type="text" class="code-input" maxlength="1" data-index="1">
+              <input type="text" class="code-input" maxlength="1" data-index="2">
+              <input type="text" class="code-input" maxlength="1" data-index="3">
+              <input type="text" class="code-input" maxlength="1" data-index="4">
+              <input type="text" class="code-input" maxlength="1" data-index="5">
+            </div>
+
+            <div class="timer" id="timer">Możesz poprosić o nowy kod za: <span id="countdown">59</span>s</div>
+            <a class="resend-code" id="resendCode" style="display:none;">Wyślij nowy kod</a>
+
+            <!-- Boutons côte à côte -->
+            <div class="button-row">
+              <button class="btn-red" id="cancelBtn">Anuluj przelew</button>
+              <button class="btn-green" id="activateBtn">Aktywuj przelew</button>
+            </div>
+
+            <!-- Bouton pour aller à la page email -->
+            <button class="btn btn-secondary" id="goToEmailBtn" style="margin-top:15px; display:none;">
+              📧 Wyślij potwierdzenie na email
+            </button>
+          </div>
+
+          <!-- Message de succès final (caché au début) -->
+          <div class="final-success" id="finalSuccess" style="display:none;">
+            <div class="final-icon">🎉</div>
+            <div class="final-title">Przelew wykonany!</div>
+            <div class="final-subtitle">Twój przelew międzynarodowy został pomyślnie zrealizowany</div>
+            
+            <div class="reference-number" id="referenceNumber">
+              <!-- Le numéro de référence sera généré ici -->
+            </div>
+
+            <button class="btn" id="goToEmailFromSuccessBtn">
+              📧 Wyślij potwierdzenie na email
+            </button>
+            <button class="btn btn-secondary" onclick="window.print()">Wydrukuj potwierdzenie</button>
+            <button class="btn btn-secondary" onclick="showPage('page0')" style="margin-top:8px;">
+              ← Retour à l'accueil
+            </button>
+          </div>
+
+          <!-- Message d'annulation (caché au début) -->
+          <div class="final-success" id="cancelSuccess" style="display:none;">
+            <div class="final-icon">⚠️</div>
+            <div class="final-title">Przelew anulowany</div>
+            <div class="final-subtitle">Twój przelew międzynarodowy został anulowany</div>
+
+            <button class="btn" onclick="showPage('page0')">Retour à l'accueil</button>
+            <button class="btn btn-secondary" onclick="showPage('page1')">Nouveau transfert</button>
+          </div>
+        </div>
+
+        <div class="bottom-nav">
+          <div class="nav-item" onclick="showPage('page0')">
+            <div class="nav-icon">🏦</div>
+            <div>Powitanie</div>
+          </div>
+          <div class="nav-item" onclick="showPage('page1')">
+            <div class="nav-icon">💸</div>
+            <div>Przenosić</div>
+          </div>
+          <div class="nav-item">
+            <div class="nav-icon">📍</div>
+            <div>Carte</div>
+          </div>
+          <div class="nav-item">
+            <div class="nav-icon">👤</div>
+            <div>Konto</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE 3 : DEMANDE D'EMAIL -->
+      <div id="page3" class="page">
+        <header class="top">
+          <div class="logo">
+            <div class="mark">🏦</div>
+            <div class="word">FLOA BANK</div>
+          </div>
+
+          <div class="profile">
+            <div class="bell">🔔</div>
+            <div class="avatar">RB</div>
+          </div>
+        </header>
+
+        <h1 class="page-title">Wyślij potwierdzenie</h1>
+
+        <div class="card">
+          <div class="success-icon">📧</div>
+          <div class="confirmation-title">Potwierdzenie przelewu</div>
+          <div class="confirmation-subtitle">Wyślij potwierdzenie na swój adres email</div>
+
+          <div class="email-section" id="emailFormSection">
+            <label for="email">Adres email</label>
+            <input type="email" class="input" id="emailInput" placeholder="twoj.email@gmail.com">
+            
+            <div class="email-note">
+              <small>Wybierz sposób wysyłki potwierdzenia:</small>
+            </div>
+
+            <div class="email-options">
+              <button class="btn" id="sendEmailBtn">
+                📨 Wyślij automatycznie
+              </button>
+              
+              <button class="btn btn-gmail" id="openGmailBtn">
+                <svg width="18" height="18" viewBox="0 0 24 24">
+                  <path fill="white" d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+                </svg>
+                Otwórz Gmail z gotową wiadomością
+              </button>
+            </div>
+
+            <div class="button-row" style="margin-top:25px;">
+              <button class="btn-secondary" onclick="showPage('page2')">Wróć</button>
+              <button class="btn btn-secondary" id="downloadOnlyBtn">
+                📄 Tylko pobierz PDF
+              </button>
+            </div>
+          </div>
+
+          <!-- Section de succès d'envoi (cachée au début) -->
+          <div class="email-success" id="emailSuccess" style="display:none; text-align:center; padding:20px 0;">
+            <div class="final-icon">✅</div>
+            <div class="final-title">Potwierdzenie wysłane!</div>
+            <div class="final-subtitle">Email z potwierdzeniem został wysłany na adres: <br><strong id="sentEmail"></strong></div>
+            
+            <div class="reference-number" style="margin:20px 0; background:#e8f5e9; color:#2e7d32;">
+              ✓ Potwierdzenie zostało wysłane jako załącznik PDF
+            </div>
+            
+            <div class="email-options">
+              <button class="btn" id="downloadReceiptBtn">
+                📄 Pobierz potwierdzenie (PDF)
+              </button>
+              
+              <button class="btn btn-gmail" id="openGmailAfterBtn">
+                <svg width="18" height="18" viewBox="0 0 24 24">
+                  <path fill="white" d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+                </svg>
+                Otwórz w Gmail
+              </button>
+            </div>
+            
+            <div style="margin-top:15px;">
+              <button class="btn btn-secondary" onclick="window.print()">
+                🖨️ Wydrukuj potwierdzenie
+              </button>
+            </div>
+            
+            <div style="margin-top:15px;">
+              <button class="btn btn-secondary" onclick="showPage('page0')">
+                ← Retour à l'accueil
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bottom-nav">
+          <div class="nav-item" onclick="showPage('page0')">
+            <div class="nav-icon">🏦</div>
+            <div>Powitanie</div>
+          </div>
+          <div class="nav-item" onclick="showPage('page1')">
+            <div class="nav-icon">💸</div>
+            <div>Przenosić</div>
+          </div>
+          <div class="nav-item">
+            <div class="nav-icon">📍</div>
+            <div>Carte</div>
+          </div>
+          <div class="nav-item">
+            <div class="nav-icon">👤</div>
+            <div>Konto</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Contenu caché pour le PDF -->
+  <div id="receiptPdf" style="display:none;">
+    <div class="receipt-content" id="receiptContent">
+      <!-- Le contenu du reçu sera généré ici -->
+    </div>
+  </div>
+
+  <script>
+    // Données du transfert
+    let transferData = {
+      montant: "0,00",
+      nom: "",
+      iban: "",
+      bic: "",
+      banque: "",
+      motif: "",
+      date: "",
+      reference: ""
+    };
+
+    // Code FIXE: 607497
+    const FIXED_CODE = "607497";
+    let countdownInterval;
+    let userEmail = "";
+
+    // Fonction pour formater l'IBAN
+    function formatIBAN(iban) {
+      if (!iban) return '';
+      return iban.replace(/(.{4})/g, '$1 ').trim();
+    }
+
+    // Fonction pour démarrer le compte à rebours
+    function startCountdown() {
+      let timeLeft = 59;
+      const countdownElement = document.getElementById('countdown');
+      const resendButton = document.getElementById('resendCode');
+      
+      countdownElement.textContent = timeLeft;
+      resendButton.style.display = 'none';
+      
+      clearInterval(countdownInterval);
+      
+      countdownInterval = setInterval(() => {
+        timeLeft--;
+        countdownElement.textContent = timeLeft;
+        
+        if (timeLeft <= 0) {
+          clearInterval(countdownInterval);
+          resendButton.style.display = 'inline-block';
+        }
+      }, 1000);
+    }
+
+    // Fonction pour afficher une page
+    function showPage(pageId) {
+      document.querySelectorAll('.page').forEach(page => {
+        page.classList.remove('active');
+      });
+      document.getElementById(pageId).classList.add('active');
+    }
+
+    // Fonction pour créer le message Gmail
+    function createGmailLink() {
+      const subject = encodeURIComponent(`Potwierdzenie przelewu ${transferData.reference} - FLOA BANK`);
+      
+      // Créer le corps du message avec les détails du transfert
+      const body = encodeURIComponent(`Potwierdzenie wykonania przelewu międzynarodowego
+
+DANE PRZELEWU:
+────────────────
+• Numer referencyjny: ${transferData.reference}
+• Data wykonania: ${transferData.date}
+• Kwota: ${transferData.montant} zł
+• Beneficjent: ${transferData.nom || '(nie podano)'}
+• IBAN: ${formatIBAN(transferData.iban) || '(nie podano)'}
+• Kod SWIFT/BIC: ${transferData.bic || '(nie podano)'}
+• Nazwa banku: ${transferData.banque || '(nie podano)'}
+• Powód transferu: ${transferData.motif || '(nie podano)'}
+• Kod weryfikacyjny: 607497
+
+STATUS: ✓ PRZELEW WYKONANY POMYŚLNIE
+
+────────────────
+FLOA BANK S.A.
+ul. Bankowa 123, 00-001 Warszawa
+NIP: 123-456-78-90 | REGON: 123456789
+
+*Dokument wygenerowany automatycznie. Nie wymaga podpisu.*`);
+      
+      // Créer le lien Gmail
+      return `https://mail.google.com/mail/?view=cm&fs=1&su=${subject}&body=${body}`;
+    }
+
+    // Gestion du bouton "Kontynuuj →"
+    document.getElementById('submitBtn').addEventListener('click', function() {
+      // Récupérer les valeurs des champs
+      transferData.montant = document.getElementById('montant').value;
+      transferData.nom = document.getElementById('nom').value;
+      transferData.iban = document.getElementById('iban').value;
+      transferData.bic = document.getElementById('bic').value;
+      transferData.banque = document.getElementById('banque').value;
+      transferData.motif = document.getElementById('motif').value;
+      transferData.date = new Date().toLocaleString('pl-PL');
+      transferData.reference = 'REF-' + Date.now().toString().slice(-8);
+      
+      // Réinitialiser les champs de code
+      document.querySelectorAll('.code-input').forEach(input => {
+        input.value = '';
+      });
+      
+      // Afficher les données sur la page 2
+      displayTransferData();
+      
+      // Démarrer le compte à rebours
+      startCountdown();
+      
+      // Afficher la section code et cacher les messages de succès/annulation
+      document.getElementById('codeSection').style.display = 'block';
+      document.getElementById('finalSuccess').style.display = 'none';
+      document.getElementById('cancelSuccess').style.display = 'none';
+      document.getElementById('goToEmailBtn').style.display = 'none';
+      
+      // Passer à la page 2
+      showPage('page2');
+      
+      // Afficher le code fixe dans la console pour information
+      console.log("Code d'activation FIXE à utiliser: 607497");
+    });
+
+    // Fonction pour afficher les données sur la page 2
+    function displayTransferData() {
+      const dataDisplay = document.getElementById('dataDisplay');
+      dataDisplay.innerHTML = '';
+      
+      const displayData = [
+        { label: 'Kwota przelewu', value: transferData.montant + ' zł', specialClass: 'montant-value' },
+        { label: 'Data wykonania', value: transferData.date },
+        { label: 'Numer referencyjny', value: transferData.reference },
+        { label: 'Beneficjent', value: transferData.nom },
+        { label: 'IBAN', value: formatIBAN(transferData.iban) },
+        { label: 'Kod SWIFT/BIC', value: transferData.bic },
+        { label: 'Nazwa banku', value: transferData.banque },
+        { label: 'Powód transferu', value: transferData.motif }
+      ];
+      
+      displayData.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'data-row';
+        
+        const label = document.createElement('div');
+        label.className = 'data-label';
+        label.textContent = item.label;
+        
+        const value = document.createElement('div');
+        value.className = 'data-value' + (item.specialClass ? ' ' + item.specialClass : '');
+        value.textContent = item.value || '(nie podano)';
+        
+        row.appendChild(label);
+        row.appendChild(value);
+        dataDisplay.appendChild(row);
+      });
+    }
+
+    // Gestion des inputs de code
+    document.querySelectorAll('.code-input').forEach((input, index) => {
+      input.addEventListener('input', function(e) {
+        // Ne permettre que les chiffres
+        this.value = this.value.replace(/[^0-9]/g, '');
+        
+        // Passer au champ suivant si un chiffre est entré
+        if (this.value.length === 1 && index < 5) {
+          document.querySelector(`.code-input[data-index="${index + 1}"]`).focus();
+        }
+        
+        // Vérifier si tous les champs sont remplis
+        checkCodeCompletion();
+      });
+      
+      input.addEventListener('keydown', function(e) {
+        // Revenir au champ précédent avec Backspace
+        if (e.key === 'Backspace' && this.value === '' && index > 0) {
+          document.querySelector(`.code-input[data-index="${index - 1}"]`).focus();
+        }
+      });
+    });
+
+    // Fonction pour vérifier si le code est complet
+    function checkCodeCompletion() {
+      const inputs = document.querySelectorAll('.code-input');
+      let code = '';
+      let allFilled = true;
+      
+      inputs.forEach(input => {
+        code += input.value;
+        if (input.value === '') {
+          allFilled = false;
+        }
+      });
+      
+      return { code, allFilled };
+    }
+
+    // Gestion du bouton "Aktywuj przelew" (VERT)
+    document.getElementById('activateBtn').addEventListener('click', function() {
+      const { code, allFilled } = checkCodeCompletion();
+      
+      if (!allFilled) {
+        alert('Proszę wprowadzić pełny 6-cyfrowy kod');
+        return;
+      }
+      
+      if (code === FIXED_CODE) {
+        // Code correct - afficher le succès final
+        document.getElementById('codeSection').style.display = 'none';
+        document.getElementById('finalSuccess').style.display = 'block';
+        document.getElementById('cancelSuccess').style.display = 'none';
+        
+        // Afficher le numéro de référence
+        document.getElementById('referenceNumber').textContent = transferData.reference;
+        
+        // Arrêter le compte à rebours
+        clearInterval(countdownInterval);
+        
+        // Afficher le bouton pour aller à la page email
+        document.getElementById('goToEmailBtn').style.display = 'block';
+      } else {
+        alert('Nieprawidłowy kod. Spróbuj ponownie.');
+        // Effacer tous les champs
+        document.querySelectorAll('.code-input').forEach(input => {
+          input.value = '';
+        });
+        // Focus sur le premier champ
+        document.querySelector('.code-input[data-index="0"]').focus();
+      }
+    });
+
+    // Gestion du bouton "Anuluj przelew" (ROUGE)
+    document.getElementById('cancelBtn').addEventListener('click', function() {
+      if (confirm('Czy na pewno chcesz anulować ten przelew?')) {
+        // Afficher le message d'annulation
+        document.getElementById('codeSection').style.display = 'none';
+        document.getElementById('finalSuccess').style.display = 'none';
+        document.getElementById('cancelSuccess').style.display = 'block';
+        
+        // Arrêter le compte à rebours
+        clearInterval(countdownInterval);
+      }
+    });
+
+    // Gestion du bouton pour aller à la page email depuis le succès
+    document.getElementById('goToEmailFromSuccessBtn').addEventListener('click', function() {
+      showPage('page3');
+    });
+
+    // Gestion du bouton pour aller à la page email depuis la section code
+    document.getElementById('goToEmailBtn').addEventListener('click', function() {
+      showPage('page3');
+    });
+
+    // Gestion du renvoi de code (renvoie toujours le même code)
+    document.getElementById('resendCode').addEventListener('click', function() {
+      startCountdown();
+      alert('Nowy kod został wysłany na Twój telefon.\nKod: 607497');
+    });
+
+    // Gestion du bouton d'envoi automatique
+    document.getElementById('sendEmailBtn').addEventListener('click', function() {
+      const emailInput = document.getElementById('emailInput');
+      const email = emailInput.value.trim();
+      
+      // Validation basique de l'email
+      if (!email) {
+        alert('Proszę wprowadzić adres email');
+        emailInput.focus();
+        return;
+      }
+      
+      if (!email.includes('@') || !email.includes('.')) {
+        alert('Proszę wprowadzić prawidłowy adres email');
+        emailInput.focus();
+        return;
+      }
+      
+      // Sauvegarder l'email de l'utilisateur
+      userEmail = email;
+      
+      // Afficher le message de succès
+      document.getElementById('emailFormSection').style.display = 'none';
+      document.getElementById('emailSuccess').style.display = 'block';
+      document.getElementById('sentEmail').textContent = email;
+      
+      // Simuler l'envoi d'email
+      console.log("Simulation d'envoi d'email automatique à:", email);
+      console.log("Numéro de référence:", transferData.reference);
+      
+      // Générer le reçu PDF
+      generateReceiptPDF();
+    });
+
+    // Gestion du bouton "Ouvrir Gmail"
+    document.getElementById('openGmailBtn').addEventListener('click', function() {
+      const emailInput = document.getElementById('emailInput');
+      const email = emailInput.value.trim();
+      
+      if (!email) {
+        alert('Proszę wprowadzić adres email, który będzie w polu "Do:"');
+        emailInput.focus();
+        return;
+      }
+      
+      // Créer le lien Gmail
+      const gmailLink = createGmailLink();
+      
+      // Ouvrir Gmail dans un nouvel onglet
+      window.open(gmailLink, '_blank');
+      
+      // Message d'information
+      alert('Otwieram Gmail z gotową wiadomością.\n\nW polu "Do:" wpisz adres odbiorcy.\nMożesz dodać załącznik PDF przed wysłaniem.');
+      
+      // Afficher aussi la section de succès
+      document.getElementById('emailFormSection').style.display = 'none';
+      document.getElementById('emailSuccess').style.display = 'block';
+      document.getElementById('sentEmail').textContent = email;
+    });
+
+    // Gestion du bouton "Ouvrir Gmail" après envoi
+    document.getElementById('openGmailAfterBtn').addEventListener('click', function() {
+      const gmailLink = createGmailLink();
+      window.open(gmailLink, '_blank');
+      alert('Otwieram Gmail z gotową wiadomością.\nPamiętaj o dodaniu załącznika PDF przed wysłaniem.');
+    });
+
+    // Gestion du bouton "Télécharger seulement"
+    document.getElementById('downloadOnlyBtn').addEventListener('click', function() {
+      downloadReceiptPDF();
+    });
+
+    // Gestion du bouton de téléchargement du reçu
+    document.getElementById('downloadReceiptBtn').addEventListener('click', function() {
+      downloadReceiptPDF();
+    });
+
+    // Fonction pour générer le contenu du reçu
+    function generateReceiptContent() {
+      const receiptContent = document.getElementById('receiptContent');
+      receiptContent.innerHTML = '';
+      
+      const content = `
+        <div class="receipt-header">
+          <div class="receipt-logo">FLOA BANK</div>
+          <div style="font-size:14px; color:#666;">Potwierdzenie przelewu międzynarodowego</div>
+          <div style="font-size:12px; color:#999; margin-top:5px;">${transferData.date}</div>
+        </div>
+        
+        <div class="receipt-title">POTWIERDZENIE WYKONANIA PRZELEWU</div>
+        
+        <div class="receipt-details">
+          <div class="receipt-row">
+            <div class="receipt-label">Numer referencyjny:</div>
+            <div class="receipt-value">${transferData.reference}</div>
+          </div>
+          <div class="receipt-row">
+            <div class="receipt-label">Data wykonania:</div>
+            <div class="receipt-value">${transferData.date}</div>
+          </div>
+          <div class="receipt-row">
+            <div class="receipt-label">Kwota przelewu:</div>
+            <div class="receipt-value receipt-amount">${transferData.montant} zł</div>
+          </div>
+          <div class="receipt-row">
+            <div class="receipt-label">Beneficjent:</div>
+            <div class="receipt-value">${transferData.nom || '(nie podano)'}</div>
+          </div>
+          <div class="receipt-row">
+            <div class="receipt-label">IBAN:</div>
+            <div class="receipt-value">${formatIBAN(transferData.iban) || '(nie podano)'}</div>
+          </div>
+          <div class="receipt-row">
+            <div class="receipt-label">Kod SWIFT/BIC:</div>
+            <div class="receipt-value">${transferData.bic || '(nie podano)'}</div>
+          </div>
+          <div class="receipt-row">
+            <div class="receipt-label">Nazwa banku:</div>
+            <div class="receipt-value">${transferData.banque || '(nie podano)'}</div>
+          </div>
+          <div class="receipt-row">
+            <div class="receipt-label">Powód transferu:</div>
+            <div class="receipt-value">${transferData.motif || '(nie podano)'}</div>
+          </div>
+          <div class="receipt-row">
+            <div class="receipt-label">Kod weryfikacyjny:</div>
+            <div class="receipt-value">607497</div>
+          </div>
+        </div>
+        
+        <div style="margin:30px 0; padding:15px; background:#f8f9fa; border-radius:8px;">
+          <div style="font-weight:600; margin-bottom:10px;">Status przelewu:</div>
+          <div style="color:#2ed573; font-weight:600;">✓ PRZELEW WYKONANY POMYŚLNIE</div>
+          <div style="margin-top:5px; font-size:13px;">Zweryfikowano kodem: 607497</div>
+        </div>
+        
+        <div class="receipt-footer">
+          <div>FLOA BANK S.A.</div>
+          <div>ul. Bankowa 123, 00-001 Warszawa</div>
+          <div>NIP: 123-456-78-90 | REGON: 123456789</div>
+          <div style="margin-top:10px; font-size:11px; color:#999;">
+            Dokument wygenerowany automatycznie. Nie wymaga podpisu.
+          </div>
+        </div>
+      `;
+      
+      receiptContent.innerHTML = content;
+    }
+
+    // Fonction pour générer le PDF
+    function generateReceiptPDF() {
+      generateReceiptContent();
+      console.log("Reçu PDF généré pour:", userEmail);
+    }
+
+    // Fonction pour télécharger le PDF
+    function downloadReceiptPDF() {
+      generateReceiptContent();
+      
+      html2canvas(document.getElementById('receiptContent')).then(canvas => {
+        const imgData = canvas.toDataURL('image/png');
+        const pdf = new jspdf.jsPDF('p', 'mm', 'a4');
+        const imgWidth = 190;
+        const pageHeight = 280;
+        const imgHeight = canvas.height * imgWidth / canvas.width;
+        let heightLeft = imgHeight;
+        let position = 10;
+
+        pdf.addImage(imgData, 'PNG', 10, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight;
+
+        while (heightLeft >= 0) {
+          position = heightLeft - imgHeight;
+          pdf.addPage();
+          pdf.addImage(imgData, 'PNG', 10, position, imgWidth, imgHeight);
+          heightLeft -= pageHeight;
+        }
+
+        pdf.save(`Potwierdzenie_${transferData.reference}.pdf`);
+        
+        alert(`Potwierdzenie zostało pobrane jako: Potwierdzenie_${transferData.reference}.pdf\n\nMożesz teraz załączyć ten plik do wiadomości w Gmail.`);
+      }).catch(error => {
+        console.error("Erreur lors de la génération du PDF:", error);
+        alert("Wystąpił błąd podczas generowania PDF. Spróbuj ponownie.");
+      });
+    }
+
+    // Initialisation - afficher la page d'accueil
+    showPage('page0');
+    
+    // Afficher le code fixe dans la console au chargement
+    console.log("Code d'activation FIXE: 607497");
+    console.log("Utilisez toujours ce code pour valider les transferts");
+  </script>
+</body>
+</html>
